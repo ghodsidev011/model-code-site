@@ -1,0 +1,23 @@
+name: Sync tested site files
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download tested zip
+        run: curl -fL --retry 6 --retry-delay 3 -o site.zip "https://model-code-blo7ko-preview.freebuff.site/model-code-site.zip"
+      - name: Unzip site files
+        run: unzip -o site.zip -d .
+      - name: Commit and push
+        run: |
+          rm -f site.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Add tested model-code site files"
+          git push
